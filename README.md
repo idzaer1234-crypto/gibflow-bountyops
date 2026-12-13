@@ -13,6 +13,7 @@ The project is intentionally **terminal-first**. There is no custom web dashboar
 ### Current features
 
 - Fetch a GitHub Issue through the GitHub REST API.
+- Optionally fetch one public documentation/announcement page through Live Web Data and attach a bounded evidence excerpt to the plan.
 - Convert issue metadata into a deterministic `BountyPlan`.
 - Carry GitHub labels into bounded Gibwork tags.
 - Validate title, source URL, reward amount, and basic plan integrity.
@@ -55,6 +56,23 @@ npm run gibflow -- --repo owner/repository --issue 42 --amount 25
 The command fetches the issue, generates a plan, validates it, and prints the corresponding Gibwork SDK task input in **dry-run mode**.
 
 No private key is requested by this workflow.
+
+## Optional Live Web Data evidence
+
+Live Web Data can fetch one public source page and add its cleaned Markdown/text to the generated plan as supporting evidence. It is opt-in: without `--evidence-url`, the command makes no Live Web Data request and consumes no Live Web Data credits.
+
+Set `LIVEWEBDATA_API_KEY` in your shell environment (or a local, untracked `.env` file):
+
+```bash
+export LIVEWEBDATA_API_KEY="your_server_side_key"
+npm run gibflow -- --repo owner/repository --issue 42 --amount 25 --evidence-url https://project.example/docs
+```
+
+The adapter sends exactly one URL per request, uses plain fetch only (`renderFallback: false`) to conserve credits, and does not request HTML. JavaScript-only pages may return little or no text. Local, private, and IP-literal hosts are rejected. The evidence excerpt is capped at 5,000 characters and is clearly labelled as supplemental; it does not replace review of the original source.
+
+If the provider returns HTTP 202 or a timeout, the CLI prints the idempotency key. Wait for the indicated retry interval and rerun the same command with `--evidence-idempotency-key KEY` using that exact key and the same URL to avoid a duplicate charge.
+
+Live Web Data does not change the execution boundary: GibFlow still validates the plan and stops at the existing Gibwork SDK dry-run. No wallet, signature, or transaction is used.
 
 ## Verify the project
 
