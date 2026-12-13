@@ -1,3 +1,5 @@
+import { loadEnvFile } from "./env.js";
+import { readFlagValue } from "./args.js";
 import { getIssue } from "./github.js";
 import { dryRunCreateBounty } from "./gibwork.js";
 import { makePlan } from "./planner.js";
@@ -16,20 +18,28 @@ function usage(): never {
     "Usage:",
     "  npm run gibflow -- --repo owner/repository --issue 123 [--amount 25] [--evidence-url https://project.example/docs] [--evidence-idempotency-key KEY]",
     "",
-    "Optional Live Web Data evidence is fetched only when --evidence-url is supplied. Set LIVEWEBDATA_API_KEY in the environment.",
+    "Optional Live Web Data evidence is fetched only when --evidence-url is supplied. Set LIVEWEBDATA_API_KEY in the environment or in a local .env file.",
     "Default behavior remains dry-run. No wallet, signature, or transaction is used."
   ].join("\n"));
   process.exit(0);
 }
 
 async function main() {
+  loadEnvFile();
   if (process.argv.includes("--help")) usage();
 
   const repo = getFlag("--repo");
   const issueRaw = getFlag("--issue");
   const amount = getFlag("--amount", "25")!;
-  const evidenceUrl = getFlag("--evidence-url");
-  const evidenceIdempotencyKey = getFlag("--evidence-idempotency-key");
+  let evidenceUrl: string | undefined;
+  let evidenceIdempotencyKey: string | undefined;
+  try {
+    evidenceUrl = readFlagValue(process.argv, "--evidence-url");
+    evidenceIdempotencyKey = readFlagValue(process.argv, "--evidence-idempotency-key");
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(2);
+  }
 
   if (!repo || !issueRaw) {
     console.error("Missing --repo or --issue. Use --help for usage.");

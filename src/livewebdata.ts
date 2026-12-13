@@ -19,6 +19,42 @@ export type FetchPageEvidenceOptions = {
   idempotencyKey?: string;
 };
 
+type ErrorEnvelope = {
+  code?: string;
+  tag?: string;
+  message?: string;
+};
+
+type LiveWebDataPayload = {
+  requestId?: string;
+  error?: ErrorEnvelope | string | null;
+  statuses?: Array<{
+    status?: string;
+    source?: string;
+    fetchedAt?: string;
+    credits?: number;
+    httpStatusCode?: number;
+    error?: { tag?: string } | null;
+  }>;
+  results?: Array<{
+    title?: string;
+    url?: string;
+    markdown?: string;
+    text?: string;
+    textTruncated?: boolean;
+  }>;
+};
+
+function describeErrorEnvelope(envelope: LiveWebDataPayload["error"]): string {
+  if (typeof envelope === "string" && envelope.trim()) return envelope;
+  if (envelope && typeof envelope === "object") {
+    for (const field of [envelope.message, envelope.code, envelope.tag]) {
+      if (typeof field === "string" && field.trim()) return field;
+    }
+  }
+  return "Request failed.";
+}
+
 function normalizePublicUrl(value: string): string {
   let parsed: URL;
   try {
@@ -99,25 +135,14 @@ export async function fetchPageEvidence(
     throw new Error("Unable to reach Live Web Data. Retry with --evidence-idempotency-key " + idempotencyKey + ".");
   }
 
-  const payload = await response.json().catch(() => ({})) as {
-    requestId?: string;
-    error?: string;
-    statuses?: Array<{
-      status?: string;
-      source?: string;
-      fetchedAt?: string;
-      credits?: number;
-      httpStatusCode?: number;
-      error?: { tag?: string } | null;
-    }>;
-    results?: Array<{
-      title?: string;
-      url?: string;
-      markdown?: string;
-      text?: string;
-      textTruncated?: boolean;
-    }>;
-  };
+  let payload: LiveWebDataPayload = {};
+  let payloadParsed = true;
+  try {
+    const body: unknown = await response.json();
+    if (body && typeof body === "object") payload = body as LiveWebDataPayload;
+  } catch {
+    payloadParsed = false;
+  }
 
   if (response.status === 202) {
     throw new Error("Live Web Data is still fetching. Wait " + retryAfterSeconds(response) + " seconds, then retry the same URL with --evidence-idempotency-key " + idempotencyKey + ".");
@@ -125,8 +150,12 @@ export async function fetchPageEvidence(
   if (!response.ok) {
     const detail = response.status === 401
       ? "The server rejected LIVEWEBDATA_API_KEY."
-      : payload.error || "Request failed.";
+      : describeErrorEnvelope(payload.error);
     throw new Error("Live Web Data API error " + response.status + ": " + detail);
+  }
+
+  if (!payloadParsed) {
+    throw new Error("Live Web Data returned a response that could not be read, so the request outcome is uncertain and credits may already be charged. Do not start a new fetch: retry the same URL with --evidence-idempotency-key " + idempotencyKey + " to reuse this request.");
   }
 
   const status = payload.statuses?.[0];
