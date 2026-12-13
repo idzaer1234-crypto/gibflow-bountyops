@@ -88,6 +88,65 @@ test("surfaces provider failures without inventing page content", async () => {
   }
 });
 
+test("extracts the message from the provider error envelope", async () => {
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async () => mockResponse({
+    status: 400,
+    body: { error: { code: "invalid_url", tag: "BAD_REQUEST", message: "The URL is not supported." } }
+  });
+  try {
+    await assert.rejects(
+      () => fetchPageEvidence("https://example.com", { apiKey: "unit-test-secret" }),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(error.message, /The URL is not supported\./);
+        assert.doesNotMatch(error.message, /\[object Object\]/);
+        return true;
+      }
+    );
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("falls back to a generic message for an unexpected error envelope", async () => {
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async () => mockResponse({ status: 500, body: { error: { unexpected: true } } });
+  try {
+    await assert.rejects(
+      () => fetchPageEvidence("https://example.com", { apiKey: "unit-test-secret" }),
+      /Live Web Data API error 500: Request failed\./
+    );
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("treats an unreadable success body as an uncertain outcome that keeps the idempotency key", async () => {
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({
+    ok: true,
+    status: 200,
+    headers: new Headers(),
+    async json() { throw new SyntaxError("Unexpected end of JSON input"); }
+  }) as unknown as Response;
+  try {
+    await assert.rejects(
+      () => fetchPageEvidence("https://example.com", { apiKey: "unit-test-secret", idempotencyKey: "gibflow-uncertain-123" }),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(error.message, /gibflow-uncertain-123/);
+        assert.match(error.message, /uncertain/);
+        assert.doesNotMatch(error.message, /credits: 0/);
+        assert.doesNotMatch(error.message, /SOURCE_NOT_AVAILABLE/);
+        return true;
+      }
+    );
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
 test("preserves the idempotency key when the provider returns 202", async () => {
   const previousFetch = globalThis.fetch;
   globalThis.fetch = async () => mockResponse({ status: 202, body: {}, headers: { "Retry-After": "6" } });
