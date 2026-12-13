@@ -10,7 +10,15 @@ function getFlag(name: string, fallback?: string): string | undefined {
 }
 
 function usage(): never {
-  console.log(\`GibFlow BountyOps\\n\\nUsage:\\n  npm run gibflow -- --repo owner/repository --issue 123 [--amount 25] [--evidence-url https://project.example/docs] [--evidence-idempotency-key KEY]\\n\\nOptional Live Web Data evidence is fetched only when --evidence-url is supplied. Set LIVEWEBDATA_API_KEY in the environment.\\nDefault behavior remains dry-run. No wallet, signature, or transaction is used.\`);
+  console.log([
+    "GibFlow BountyOps",
+    "",
+    "Usage:",
+    "  npm run gibflow -- --repo owner/repository --issue 123 [--amount 25] [--evidence-url https://project.example/docs] [--evidence-idempotency-key KEY]",
+    "",
+    "Optional Live Web Data evidence is fetched only when --evidence-url is supplied. Set LIVEWEBDATA_API_KEY in the environment.",
+    "Default behavior remains dry-run. No wallet, signature, or transaction is used."
+  ].join("\n"));
   process.exit(0);
 }
 
@@ -58,7 +66,7 @@ async function main() {
       "",
       excerpt,
       evidence.content.length > excerpt.length ? "[Evidence excerpt truncated by GibFlow.]" : ""
-    ].filter(Boolean).join("\\n");
+    ].filter(Boolean).join("\n");
     evidenceSummary = {
       title: evidence.title,
       url: evidence.url,
