@@ -61,7 +61,15 @@ No private key is requested by this workflow.
 
 Live Web Data can fetch one public source page and add its cleaned Markdown/text to the generated plan as supporting evidence. It is opt-in: without `--evidence-url`, the command makes no Live Web Data request and consumes no Live Web Data credits.
 
-Set `LIVEWEBDATA_API_KEY` in your shell environment (or a local, untracked `.env` file):
+Set `LIVEWEBDATA_API_KEY` in a local, untracked `.env` file at the project root, or export it in your shell. `npm run gibflow` loads `.env` automatically before it parses arguments. A variable that is already set in the environment is never overridden, so an exported key takes precedence over the file.
+
+```bash
+cp .env.example .env
+# edit .env and set LIVEWEBDATA_API_KEY=your_server_side_key
+npm run gibflow -- --repo owner/repository --issue 42 --amount 25 --evidence-url https://project.example/docs
+```
+
+You can also skip the file:
 
 ```bash
 export LIVEWEBDATA_API_KEY="your_server_side_key"
@@ -70,7 +78,9 @@ npm run gibflow -- --repo owner/repository --issue 42 --amount 25 --evidence-url
 
 The adapter sends exactly one URL per request, uses plain fetch only (`renderFallback: false`) to conserve credits, and does not request HTML. JavaScript-only pages may return little or no text. Local, private, and IP-literal hosts are rejected. The evidence excerpt is capped at 5,000 characters and is clearly labelled as supplemental; it does not replace review of the original source.
 
-If the provider returns HTTP 202 or a timeout, the CLI prints the idempotency key. Wait for the indicated retry interval and rerun the same command with `--evidence-idempotency-key KEY` using that exact key and the same URL to avoid a duplicate charge.
+If the provider returns HTTP 202 or a timeout, the CLI prints the idempotency key. Wait for the indicated retry interval and rerun the same command with `--evidence-idempotency-key KEY` using that exact key and the same URL to avoid a duplicate charge. The CLI rejects `--evidence-url` or `--evidence-idempotency-key` when the flag has no value, so a retry cannot silently become a new billable fetch.
+
+If the provider returns a response body that cannot be read, the CLI reports the outcome as uncertain, keeps the idempotency key, and does not report credits used. Retry with that key and the same URL instead of starting a new fetch.
 
 Live Web Data does not change the execution boundary: GibFlow still validates the plan and stops at the existing Gibwork SDK dry-run. No wallet, signature, or transaction is used.
 
