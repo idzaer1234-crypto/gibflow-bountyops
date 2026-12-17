@@ -12,7 +12,33 @@ export function validatePlan(plan: BountyPlan): ValidationResult {
 
   if (!plan.title.trim()) errors.push("title is required");
   if (!plan.content.trim()) errors.push("content is required");
-  if (!plan.sourceIssue.startsWith("https://github.com/")) errors.push("sourceIssue must be a GitHub HTTPS URL");
+  let sourceIssueIsCanonical = false;
+  try {
+    const sourceUrl = new URL(plan.sourceIssue);
+    const match = sourceUrl.pathname.match(/^\/([^/]+)\/([^/]+)\/issues\/([1-9]\d*)$/);
+    const repositoryFromUrl = match ? `${match[1]}/${match[2]}` : "";
+
+    sourceIssueIsCanonical =
+      sourceUrl.protocol === "https:" &&
+      sourceUrl.hostname === "github.com" &&
+      sourceUrl.host === "github.com" &&
+      sourceUrl.username === "" &&
+      sourceUrl.password === "" &&
+      sourceUrl.port === "" &&
+      sourceUrl.search === "" &&
+      sourceUrl.hash === "" &&
+      match !== null &&
+      repositoryFromUrl.toLowerCase() === plan.sourceRepository.toLowerCase() &&
+      Number.isSafeInteger(plan.issueNumber) &&
+      plan.issueNumber > 0 &&
+      Number(match[3]) === plan.issueNumber;
+  } catch {
+    sourceIssueIsCanonical = false;
+  }
+
+  if (!sourceIssueIsCanonical) {
+    errors.push("sourceIssue must be the canonical HTTPS GitHub issue URL matching sourceRepository and issueNumber");
+  }
   if (!/^\d+(\.\d+)?$/.test(plan.amount) || Number(plan.amount) <= 0) {
     errors.push("amount must be a positive decimal string");
   }
