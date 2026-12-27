@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "frozen": true,
+  "appendOnly": true,
+  "verifierVersion": "1.0.0",
+  "testCommand": "npm run verify:seeded",
+  "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9",
+  "mergeShaSource": "PR #5 fix: validate canonical GitHub issue source URLs (introduced the canonical URL verifier). The explicit-default-port gap found by this seeded set is fixed in the same PR that adds these records.",
+  "seededAt": "2026-12-27",
+  "policy": "Records are frozen. Existing records must not be edited, reordered, or removed. New seeded invalid records may only be appended, then the lock file updated with npm run seeded:lock.",
+  "basePlan": {
+    "title": "[GitHub #12] Add request validation",
+    "content": "Validate issue input before creating a bounty plan.",
+    "tags": ["GitHub", "Developer", "bug"],
+    "amount": "25",
+    "sourceIssue": "https://github.com/acme/project/issues/12",
+    "sourceRepository": "acme/project",
+    "issueNumber": 12
+  },
+  "records": [
+    {
+      "id": "source-lookalike-domain",
+      "category": "lookalike-domain",
+      "description": "Host that only looks like github.com via a suffix.",
+      "overrides": { "sourceIssue": "https://github.com.attacker.example/acme/project/issues/12" },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue host must be github.com",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "source-github-subdomain",
+      "category": "lookalike-domain",
+      "description": "GitHub subdomain that is not the canonical github.com host.",
+      "overrides": { "sourceIssue": "https://api.github.com/acme/project/issues/12" },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue host must be github.com",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "source-foreign-host",
+      "category": "lookalike-domain",
+      "description": "Different host that serves a similar issue URL path.",
+      "overrides": { "sourceIssue": "https://gitlab.com/acme/project/issues/12" },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue host must be github.com",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "source-non-https",
+      "category": "insecure-url",
+      "description": "Plain HTTP GitHub issue URL.",
+      "overrides": { "sourceIssue": "http://github.com/acme/project/issues/12" },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue protocol must be https",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "source-embedded-username",
+      "category": "embedded-credentials",
+      "description": "URL with an embedded username.",
+      "overrides": { "sourceIssue": "https://attacker@github.com/acme/project/issues/12" },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue must not contain embedded credentials",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "source-embedded-password",
+      "category": "embedded-credentials",
+      "description": "URL with embedded username and password.",
+      "overrides": { "sourceIssue": "https://user:pass@github.com/acme/project/issues/12" },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue must not contain embedded credentials",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "source-explicit-port",
+      "category": "non-canonical-url",
+      "description": "GitHub URL with an explicit port.",
+      "overrides": { "sourceIssue": "https://github.com:443/acme/project/issues/12" },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue must not include a port",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "source-query-string",
+      "category": "non-canonical-url",
+      "description": "GitHub URL with an extra query string.",
+      "overrides": { "sourceIssue": "https://github.com/acme/project/issues/12?redirect=example.com" },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue must not include a query string or fragment",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "source-fragment",
+      "category": "non-canonical-url",
+      "description": "GitHub URL with a fragment.",
+      "overrides": { "sourceIssue": "https://github.com/acme/project/issues/12#issuecomment-1" },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue must not include a query string or fragment",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "source-non-issue-path",
+      "category": "non-canonical-url",
+      "description": "GitHub URL pointing at a pull request instead of an issue.",
+      "overrides": { "sourceIssue": "https://github.com/acme/project/pull/12" },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue path must be /owner/repository/issues/N",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "source-zero-issue-number",
+      "category": "non-canonical-url",
+      "description": "GitHub issue path with issue number zero.",
+      "overrides": { "sourceIssue": "https://github.com/acme/project/issues/0" },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue path must be /owner/repository/issues/N",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "source-malformed-url",
+      "category": "malformed-url",
+      "description": "sourceIssue is not a URL at all.",
+      "overrides": { "sourceIssue": "not-a-url" },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue must be a valid HTTPS GitHub issue URL",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "source-repository-mismatch",
+      "category": "repository-mismatch",
+      "description": "URL repository differs from sourceRepository.",
+      "overrides": { "sourceIssue": "https://github.com/attacker/project/issues/12", "sourceRepository": "acme/project" },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue repository must match sourceRepository",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "source-issue-number-mismatch",
+      "category": "issue-mismatch",
+      "description": "URL issue number differs from issueNumber.",
+      "overrides": { "sourceIssue": "https://github.com/acme/project/issues/13", "issueNumber": 12 },
+      "expectedValid": false,
+      "expectedRejectionReason": "sourceIssue issue number must match issueNumber",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "amount-zero",
+      "category": "invalid-amount",
+      "description": "Reward amount of zero.",
+      "overrides": { "amount": "0" },
+      "expectedValid": false,
+      "expectedRejectionReason": "amount must be a positive decimal string",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "amount-negative",
+      "category": "invalid-amount",
+      "description": "Negative reward amount.",
+      "overrides": { "amount": "-5" },
+      "expectedValid": false,
+      "expectedRejectionReason": "amount must be a positive decimal string",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "amount-non-numeric",
+      "category": "invalid-amount",
+      "description": "Reward amount with a currency suffix.",
+      "overrides": { "amount": "25 SOL" },
+      "expectedValid": false,
+      "expectedRejectionReason": "amount must be a positive decimal string",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "title-empty",
+      "category": "missing-field",
+      "description": "Empty title.",
+      "overrides": { "title": "   " },
+      "expectedValid": false,
+      "expectedRejectionReason": "title is required",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    },
+    {
+      "id": "content-empty",
+      "category": "missing-field",
+      "description": "Empty content.",
+      "overrides": { "content": "" },
+      "expectedValid": false,
+      "expectedRejectionReason": "content is required",
+      "verifierVersion": "1.0.0",
+      "testCommand": "npm run verify:seeded",
+      "mergeSha": "fe2ee3d3e9d97dcd745a2d4926a7e376d521e5c9"
+    }
+  ]
+}

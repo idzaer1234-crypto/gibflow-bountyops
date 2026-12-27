@@ -8,7 +8,9 @@
   },
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "tsx tests/planner.test.ts && tsx tests/validator.test.ts && tsx tests/livewebdata.test.ts",
+    "test": "tsx tests/planner.test.ts && tsx tests/validator.test.ts && tsx tests/livewebdata.test.ts && tsx tests/seeded-invalid.test.ts",
+    "verify:seeded": "tsx src/verify-seeded.ts",
+    "seeded:lock": "tsx src/seeded-lock.ts",
     "demo": "tsx src/demo.ts",
     "gibflow": "tsx src/cli.ts"
   },
