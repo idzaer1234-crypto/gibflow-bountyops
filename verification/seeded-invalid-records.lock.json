@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "sha256",
+  "rootHash": "65e317675500cc69011cd614e0c4af8b88f31fb4fda479e03da7e6b0a9e8f811",
+  "records": [
+    {
+      "id": "source-lookalike-domain",
+      "sha256": "474906d2906d021a7a5df1dbc75eb313d5add78fe8ca160d633b2d5ff0329039"
+    },
+    {
+      "id": "source-github-subdomain",
+      "sha256": "2bc355ded45bfc67962dbcff0003a5e01840000daa2152df4ac76306f86b083c"
+    },
+    {
+      "id": "source-foreign-host",
+      "sha256": "6670f4300e67c79f68dc64372d994fa2939dc238b2d45fe7433fa8410caf2517"
+    },
+    {
+      "id": "source-non-https",
+      "sha256": "c63ddebe9e23645c90819c3ab6171a50320efe7b117de56c9fbd0fd706cb1c63"
+    },
+    {
+      "id": "source-embedded-username",
+      "sha256": "9f6c417d1cde6d159a58a85aefcbd0a9c2d694e2134711e5c92b7e011a013457"
+    },
+    {
+      "id": "source-embedded-password",
+      "sha256": "3c90fd67c996eef113ee6f3e2c1051a77adc3fd03ef7f477116c44d9e2ef1967"
+    },
+    {
+      "id": "source-explicit-port",
+      "sha256": "06d5a278ca1d2fbf3883a654a9bb24e2731dee963dec74a3481770cebc254c2f"
+    },
+    {
+      "id": "source-query-string",
+      "sha256": "ff1c171e222f8bf2f4b64e0a97cb8a1c4747e188cae64c025d5afea6f8cd863e"
+    },
+    {
+      "id": "source-fragment",
+      "sha256": "4e5541ac6fe4564b8aee7523373c230a3a2663703dd0dd588c52b9a74fd7f4e9"
+    },
+    {
+      "id": "source-non-issue-path",
+      "sha256": "da9e49b5a91eee7c02be9be34033b14f37c05f15d807be41d1f5db6824a91f32"
+    },
+    {
+      "id": "source-zero-issue-number",
+      "sha256": "09de88de4b341737a9b5324e5f27f2b1a7d29bc9793eede042b2eae4008f8480"
+    },
+    {
+      "id": "source-malformed-url",
+      "sha256": "5022ed8a6baa14e2d683a0b21d374cea0b891bc06dbd7d2ffcb190c403584425"
+    },
+    {
+      "id": "source-repository-mismatch",
+      "sha256": "a11f2358679285ea54743c535ebdcc088398b91979d2f6121b6887ac2125872c"
+    },
+    {
+      "id": "source-issue-number-mismatch",
+      "sha256": "b4c53761b77041cd5c74b14488d2069a7387b34a7bad193804bb81cf9a6c670a"
+    },
+    {
+      "id": "amount-zero",
+      "sha256": "7567f8aff743f63ede025def2834cc2af3ee561b2a04dabd13a34d35cee3d5e8"
+    },
+    {
+      "id": "amount-negative",
+      "sha256": "0150b70cfb6f2938fe09c75e00215f47cc7db72c357000df60515767ec25237f"
+    },
+    {
+      "id": "amount-non-numeric",
+      "sha256": "e15b255732d3c0c20f51ff242c7e510cc3bc329da99804dfc06ba2faaaed03b8"
+    },
+    {
+      "id": "title-empty",
+      "sha256": "fd93720c69fdb762919e9167de5a4b0511c80ec5df84276c7fd72aee8a6685f7"
+    },
+    {
+      "id": "content-empty",
+      "sha256": "d648039ed900dd1b16b783f4073833599b7372b326c6348152966700f33f26fb"
+    }
+  ]
+}

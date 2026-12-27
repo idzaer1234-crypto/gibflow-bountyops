@@ -74,11 +74,33 @@ If the provider returns HTTP 202 or a timeout, the CLI prints the idempotency ke
 
 Live Web Data does not change the execution boundary: GibFlow still validates the plan and stops at the existing Gibwork SDK dry-run. No wallet, signature, or transaction is used.
 
+## Seeded invalid records and verifier self-validation
+
+`verification/seeded-invalid-records.json` is a frozen, append-only set of invalid bounty plans. Each record holds:
+
+- the `overrides` applied to the base plan;
+- `expectedValid: false` and the exact `expectedRejectionReason` that `validatePlan` must return;
+- the `verifierVersion` it was seeded against (exported as `VERIFIER_VERSION` from `src/validator.ts`);
+- the `testCommand` that re-runs the check;
+- the `mergeSha` of the verifier change it was seeded against.
+
+The set covers lookalike domains, repository and issue-number mismatches, embedded credentials, non-HTTPS URLs, ports, query strings, fragments, non-issue paths, invalid amounts, and empty title/content.
+
+`verification/seeded-invalid-records.lock.json` stores a SHA-256 hash for every record and a `rootHash`. Editing, reordering, or removing an existing record fails the verifier. To add a new record, append it to the JSON file and run:
+
+```bash
+npm run seeded:lock
+npm run verify:seeded
+```
+
+The verifier prints per-record evidence (expected reason, actual errors, verifier version, merge SHA, record hash) and exits non-zero if any record is no longer rejected for the expected reason. `npm run verify:seeded` is safe to run on a schedule as a verifier self-validation job.
+
 ## Verify the project
 
 ```bash
 npm run check
 npm test
+npm run verify:seeded
 ```
 
 ## Gibwork integration boundary
