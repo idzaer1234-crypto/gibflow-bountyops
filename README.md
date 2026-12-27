@@ -95,6 +95,8 @@ npm run verify:seeded
 
 The verifier prints per-record evidence (expected reason, actual errors, verifier version, merge SHA, record hash) and exits non-zero if any record is no longer rejected for the expected reason. `npm run verify:seeded` is safe to run on a schedule as a verifier self-validation job.
 
+A GitHub Actions workflow runs it automatically: `.github/workflows/verify-seeded.yml` runs daily at 02:00 UTC (09:00 Asia/Bangkok), on manual dispatch, and on pushes to `main` that touch the verifier, seeded records, or lockfile. The workflow installs dependencies with `npm ci` on Node.js 22 and fails when `npm run verify:seeded` exits non-zero.
+
 ## Verify the project
 
 ```bash
