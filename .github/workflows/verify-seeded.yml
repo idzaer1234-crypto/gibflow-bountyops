@@ -1,0 +1,40 @@
+name: Verify seeded invalid records
+
+on:
+  schedule:
+    # Daily at 02:00 UTC (09:00 Asia/Bangkok)
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "verification/**"
+      - "src/**"
+      - "tests/seeded-invalid.test.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/verify-seeded.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-seeded:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies from lockfile
+        run: npm ci
+
+      - name: Run seeded verifier self-validation
+        run: npm run verify:seeded
